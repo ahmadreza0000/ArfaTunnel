@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/backpack/backpack/internal/agenthub"
 	"github.com/backpack/backpack/internal/app"
 	"github.com/backpack/backpack/internal/control"
 	"github.com/backpack/backpack/internal/manage"
@@ -436,6 +437,9 @@ func (s *server) routes() *http.ServeMux {
 	mux.HandleFunc("/api/tunnel/settings", s.requireAuth(s.handleTunnelSettings))
 	// Managed servers: the fleet and the login each one is reached with. See
 	// handlers_nodes.go.
+	httpsNodes := agenthub.New(app.ConfigDir)
+	mux.HandleFunc("/api/https-nodes", s.requireAdmin(httpsNodes.Admin))
+	mux.HandleFunc("/api/https-node/contact", httpsNodes.Agent)
 	mux.HandleFunc("/api/nodes", s.requireAuth(s.handleNodes))
 	mux.HandleFunc("/api/fleet/drift", s.requireReadAuth(s.handleDrift))
 	// Linking a tunnel that already exists to the server holding its other

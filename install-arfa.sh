@@ -25,7 +25,7 @@ cleanup(){
 }
 trap cleanup EXIT
 install -m 0755 "$src" "$stage"
-[[ "$("$stage" -v | head -n1)" == "v0.3.0" ]] || die 'Not an ArfaTunnel v0.3.0 image or runtime dependencies missing.'
+[[ "$("$stage" -v | head -n1)" == "v0.4.0" ]] || die 'Not an ArfaTunnel v0.4.0 image or runtime dependencies missing.'
 mkdir -m 0700 "$cfg"; made_cfg=1
 # Store strong generated password; never print it to stdout.
 python3 - "$cfg/webui.json" <<'PYCFG'

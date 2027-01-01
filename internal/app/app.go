@@ -10,7 +10,7 @@ import (
 
 const (
 	// Version of the backpack engine.
-	Version         = "v0.3.0"
+	Version         = "v0.4.0"
 	CoreVersion     = "v2.2.0"
 	IndependentFork = true
 

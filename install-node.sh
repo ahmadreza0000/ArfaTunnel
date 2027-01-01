@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# ArfaTunnel v0.3.0 standalone Linux installer (AGPL-3.0).
+# ArfaTunnel v0.4.0 standalone Linux installer (AGPL-3.0).
 # Installs only the local CLI binary; no remote enrollment, service or firewall changes.
 set -Eeuo pipefail
 umask 077
 die() { printf 'ArfaTunnel: %s\n' "$*" >&2; exit 1; }
-version=v0.3.0
-url=https://github.com/ahmadreza0000/ArfaTunnel/releases/download/v0.3.0/arfatunnel-linux-amd64
-checksum=593c5c42e76a23e801bc1794775150c53de151122cfc07b534c85f28e97296d8
+version=v0.4.0
+url=https://github.com/ahmadreza0000/ArfaTunnel/releases/download/v0.4.0/arfatunnel-linux-amd64
+checksum=f10cb5300234ca2b15fe164f8b1cf0b960f9dcccf6498a094b1a5d6a7b641e79
 mode="${1:---install}"
 [[ $# -le 1 && ( "$mode" == --install || "$mode" == --check ) ]] || die 'Usage: bash install-node.sh [--install|--check]'
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || die 'This release supports Linux x86_64 only.'

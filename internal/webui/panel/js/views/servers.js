@@ -107,6 +107,12 @@ const SHELL = `
     <button class="sb primary" id="naddb">Add a server</button>
   </div>
 
+  <section class="grp2" aria-label="HTTPS nodes">
+    <h3>HTTPS nodes</h3>
+    <form id="pairform"><label>Node name <input required maxlength="63" pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" name="nodename" placeholder="iran-1"></label>
+    <button class="sb primary" type="submit">Create pairing code</button></form>
+    <p id="pairhint" role="status"></p><code id="paircode" style="overflow-wrap:anywhere;user-select:all"></code>
+    <pre id="paircmd" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:all"></pre><div id="httpslist"></div></section>
   <div class="arfa-fleet-summary" aria-label="Fleet overview">
     <div><small>Managed servers</small><strong id="af-total">—</strong></div>
     <div><small>SSH reachable</small><strong id="af-online">—</strong></div>
@@ -166,6 +172,51 @@ export function serversView(ctx) {
   view.innerHTML = SHELL;
 
   const root   = view;
+  const endpoint = (document.documentElement.dataset.base || "") + "/api/https-nodes";
+  const request = async payload => {
+    const response = await fetch(endpoint, payload ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)} : {cache:"no-store"});
+    if (!response.ok) throw new Error(await response.text() || response.statusText);
+    return response.json();
+  };
+  const hint = root.querySelector("#pairhint");
+  const list = root.querySelector("#httpslist");
+  let fetching = false;
+  async function refreshAgents(){
+    if(fetching) return;
+    fetching = true;
+    try {
+      const nodes = await request();
+      const rows = nodes.map(n => {
+        const row = document.createElement("p");
+        const state = !n.last ? "Waiting for pairing" : (Date.now()/1000-n.last<95 ? "Online" : "Offline");
+        row.textContent = n.name+" · "+state+(n.last ? " · "+new Date(n.last*1000).toLocaleString() : "")+" ";
+        const remove = document.createElement("button");
+        remove.className="sb";remove.textContent="Revoke";
+        remove.onclick=async()=>{if(!window.confirm("Revoke "+n.name+"?"))return;
+          try {await request({action:"revoke",id:n.id});await refreshAgents();} catch(e){hint.textContent=e.message;}};
+        row.append(remove);return row;
+      });
+      list.replaceChildren(...rows);
+    } catch(e){list.textContent="Node status unavailable: "+e.message;}
+    finally {fetching=false;}
+  }
+  root.querySelector("#pairform").onsubmit=async ev=>{
+    ev.preventDefault();const form=ev.currentTarget, button=form.querySelector("button");
+    button.disabled=true;
+    try {
+      const result=await request({action:"invite",name:form.elements.nodename.value.trim()});
+      hint.textContent="Enter this code on the node when prompted. Valid for 10 minutes.";
+      root.querySelector("#paircode").textContent=result.code;
+      const cmd=root.querySelector("#paircmd");
+      const url=new URL((document.documentElement.dataset.base || "/"), location.origin);
+      cmd.textContent="curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/ahmadreza0000/ArfaTunnel/v0.4.0/node-agent/connect.py -o arfa-connect.py && sudo python3 -I arfa-connect.py --panel '"+url.href.replaceAll("'", "%27")+"'";
+      cmd.hidden=false;
+      await refreshAgents();
+    }catch(e){hint.textContent=e.message;root.querySelector("#paircode").textContent="";}
+    finally{button.disabled=false;}
+  };
+  refreshAgents();
+  const agentTimer=setInterval(refreshAgents,10000);
   const addB   = $('#naddb', root);
   const form   = $('#addform', root);
   const note   = $('#asvnote', root);
@@ -933,7 +984,7 @@ export function serversView(ctx) {
   })();
 
   timer = setInterval(tick, 6000);
-  ctx.setTeardown(() => { disposed = true; clearInterval(timer); });
+  ctx.setTeardown(() => { disposed = true; clearInterval(timer); clearInterval(agentTimer); });
 }
 
 /* Offering the pairings a new server made possible.
