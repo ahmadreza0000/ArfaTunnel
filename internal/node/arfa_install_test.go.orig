@@ -1,0 +1,32 @@
+package node
+
+import (
+	"encoding/base64"
+	"strings"
+	"testing"
+)
+
+func TestArfaVerifiedFingerprint(t *testing.T) {
+	good := "SHA256:" + base64.RawStdEncoding.EncodeToString(make([]byte, 32))
+	if err := ValidateFingerprint(good); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"", "SHA256:abc", good + "=", good + ";echo bad"} {
+		if ValidateFingerprint(bad) == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+}
+func TestArfaInstallCommandSafety(t *testing.T) {
+	cmd := arfaInstallCommand(strings.Repeat("a", 64), "x86_64")
+	for _, want := range []string{"sha256sum", "test ! -e", "test ! -L", "ln --", "/usr/local/bin/arfatunnel", "/etc/arfatunnel", "uname -m", "id -u"} {
+		if !strings.Contains(cmd, want) {
+			t.Fatalf("missing %s", want)
+		}
+	}
+	for _, bad := range []string{"curl ", "wget ", "systemctl", "ufw ", "/usr/local/bin/backpack"} {
+		if strings.Contains(cmd, bad) {
+			t.Fatalf("unexpected %s", bad)
+		}
+	}
+}

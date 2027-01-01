@@ -1,0 +1,5 @@
+/* The managed servers on a wide page: three to a row at most, fewer as the page
+   narrows. (The tunnel cards are one to a row; see components/card.css.) */
+.wide .grid3 { grid-template-columns: repeat(3, 1fr); }
+@container pg (max-width:1100px) { .wide .grid3 { grid-template-columns: repeat(2, 1fr); } }
+@container pg (max-width:720px)  { .wide .grid3 { grid-template-columns: 1fr; } }

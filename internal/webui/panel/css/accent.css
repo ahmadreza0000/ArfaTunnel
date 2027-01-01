@@ -1,0 +1,93 @@
+/* Accent.
+ *
+ * The panel is monochrome on purpose and colour means status — green up, amber
+ * warning, red down. An accent has to live alongside that without competing, so
+ * it is spent only on things that are never status: the mark, the rate line on
+ * a card, the primary button, the active tab, the focus ring.
+ *
+ * Each accent carries two values rather than one: a hex that reads on the dark
+ * ground glares or fades on the light one, so the two are chosen separately and
+ * kept in the same hue. Orange is the mark's own colour and the default.
+ */
+
+body {
+  --ac: var(--tx);          /* "none" — the panel as it was drawn */
+  --ac-on: var(--bg);       /* text laid on a solid accent */
+  --ac-soft: var(--sunk);   /* a wash of it */
+}
+
+body[data-t="dark"][data-accent="orange"] { --ac: #ff6a2b; --ac-on: #0b0b0d; }
+body[data-t="light"][data-accent="orange"] { --ac: #c2440b; --ac-on: #ffffff; }
+
+body[data-t="dark"][data-accent="emerald"] { --ac: #14c98c; --ac-on: #0b0b0d; }
+body[data-t="light"][data-accent="emerald"] { --ac: #047857; --ac-on: #ffffff; }
+
+body[data-t="dark"][data-accent="cobalt"] { --ac: #4f7cff; --ac-on: #0b0b0d; }
+body[data-t="light"][data-accent="cobalt"] { --ac: #2d55d6; --ac-on: #ffffff; }
+
+body[data-t="dark"][data-accent="violet"] { --ac: #9b6bff; --ac-on: #0b0b0d; }
+body[data-t="light"][data-accent="violet"] { --ac: #6d3fd4; --ac-on: #ffffff; }
+
+body[data-t="dark"][data-accent="magenta"] { --ac: #ff4fa3; --ac-on: #0b0b0d; }
+body[data-t="light"][data-accent="magenta"] { --ac: #bd1a73; --ac-on: #ffffff; }
+
+body[data-t][data-accent] { --ac-soft: color-mix(in srgb, var(--ac) 14%, transparent); }
+
+/* ---- where it lands ------------------------------------------------------ */
+
+/* the mark, in the header */
+body[data-t][data-accent] .HH .mk{ background: var(--ac); color: var(--ac-on); }
+
+/* the rate line under a tunnel card, and every other spark drawn from it */
+body[data-accent] { --spark: var(--ac); }
+
+/* the one button on a screen that commits something */
+body[data-t][data-accent] .sech2 .sb.primary,
+body[data-t][data-accent] .dlg .btn6.solid,
+body[data-t][data-accent] .nb.solid2{
+  background: var(--ac); color: var(--ac-on); border-color: transparent;
+}
+
+/* what is selected, and what has focus */
+body[data-t][data-accent] .dlg .tabs button.on { color: var(--ac); border-bottom-color: var(--ac); }
+body[data-t][data-accent] .steps .st2.on .n3 { background: var(--ac); color: var(--ac-on); }
+body[data-t][data-accent] .tr.on, body[data-t][data-accent] .rp.on,
+body[data-t][data-accent] .ch4.on, body[data-t][data-accent] .dc.on { border-color: var(--ac); }
+body[data-t][data-accent] :focus-visible { outline-color: var(--ac); }
+
+/* the meter bars on the server strip — load, not status */
+
+/* the rule under a section title */
+body[data-accent] .sectitle .ln { background: var(--ln); }
+
+/* ---- the control in the header ------------------------------------------- */
+.HH .pal2 .sw0 { width: 13px; height: 13px; border-radius: 50%; flex: none;
+                 background: var(--ac); border: 1px solid var(--ln2); }
+body:not([data-accent]) .HH .pal2 .sw0,
+body[data-accent="none"] .HH .pal2 .sw0 {
+  background: linear-gradient(135deg, var(--tx) 50%, var(--s3) 50%);
+}
+
+.appear { position: fixed; z-index: 60; width: 232px; padding: 12px;
+          background: var(--s1); border: 1px solid var(--ln2); border-radius: 14px;
+          box-shadow: var(--lift); transform-origin: top right;
+          transform: scale(.94) translateY(-6px); opacity: 0; pointer-events: none;
+          transition: transform .28s var(--spring), opacity .2s ease; }
+.appear.on { transform: none; opacity: 1; pointer-events: auto; }
+.appear h4 { font-size:12px; font-weight: 500; letter-spacing:0; color: var(--dim); margin-bottom: 8px; }
+.appear h4 + * { margin-bottom: 12px; }
+.appear .seg { display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: var(--sunk); }
+.appear .seg button { flex: 1; font: inherit; font-size: 11.5px; font-weight: 500;
+                      padding: 8px 0; border-radius: 8px; border: 0;
+                      background: transparent; color: var(--mu); cursor: pointer; }
+.appear .seg button.on { background: var(--s1); color: var(--tx); }
+.appear .dots { display: flex; gap: 8px; }
+.appear .dots button { width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+                       border: 1px solid var(--ln2); background: var(--c);
+                       position: relative; transition: transform .16s var(--spring); }
+.appear .dots button:hover { }
+.appear .dots button.on::after { content: ''; position: absolute; inset: -4px;
+                                 border-radius: 50%; border: 1.5px solid var(--tx); }
+.appear .dots button[data-a="none"] {
+  background: linear-gradient(135deg, var(--tx) 50%, var(--s3) 50%);
+}

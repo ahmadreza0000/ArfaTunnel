@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-base="__BASE_PATH__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ArfaTunnel</title>
+<meta name="color-scheme" content="dark light">
+<!-- The browser paints its own chrome from this; it has to follow the theme,
+     so js/main.js rewrites it whenever the ground changes. -->
+<meta name="theme-color" content="#101724">
+<!-- Named, so the browser does not go looking for /favicon.ico at the host's
+     root: the panel answers nowhere outside its base path, and every page load
+     logged a 404 for it. -->
+<link rel="icon" href="__BASE_PATH__/icon.svg" type="image/svg+xml">
+<!-- Installable as an app on a phone — see js/ui/pwa.js. The manifest is what
+     Android and desktop Chrome install from; iOS reads the apple-* tags and
+     the touch icon instead, and ignores the manifest's icons. -->
+<link rel="manifest" href="__BASE_PATH__/manifest.json">
+<link rel="apple-touch-icon" href="__BASE_PATH__/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ArfaTunnel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components/header.css">
+<link rel="stylesheet" href="css/components/dock.css">
+<link rel="stylesheet" href="css/components/servers.css">
+<link rel="stylesheet" href="css/screens/overview.css">
+<link rel="stylesheet" href="css/components/resources.css">
+<link rel="stylesheet" href="css/components/card.css">
+<link rel="stylesheet" href="css/wide.css">
+<link rel="stylesheet" href="css/accent.css">
+<link rel="stylesheet" href="css/components/dialog.css">
+<link rel="stylesheet" href="css/components/toast.css">
+<link rel="stylesheet" href="css/screens/tools.css">
+<link rel="stylesheet" href="css/components/controls.css">
+<link rel="stylesheet" href="css/components/season.css">
+
+<script nonce="__CSP_NONCE__">
+  /* The theme is read before first paint so a dark panel never flashes white. */
+  try {
+    var t = localStorage.getItem('bp_theme') || 'dark';
+    var a = localStorage.getItem('bp_accent') || 'orange';
+    /* the names an earlier panel stored */
+    var was = {signal:'orange',ember:'orange',lime:'emerald',azure:'cobalt',crimson:'magenta'};
+    if (was[a]) { a = was[a]; localStorage.setItem('bp_accent', a); }
+    document.addEventListener('DOMContentLoaded', function () {
+      document.body.dataset.t = t;
+      if (a && a !== 'none') document.body.dataset.accent = a;
+    });
+  } catch (e) {}
+</script>
+</head>
+
+<body data-t="dark" class="wide">
+
+
+<div id="boot">
+  <div class="boot-stage">
+    <div class="boot-mark packing">
+      <svg class="pk arfa-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19 12 4l7.5 15M7.5 13h9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="19" r="1.5" fill="currentColor"/><circle cx="19.5" cy="19" r="1.5" fill="currentColor"/></svg>
+    </div>
+    <div class="boot-title">ArfaTunnel</div>
+    <div class="boot-sub" id="boot-sub">Loading…</div>
+    <div class="boot-reads">
+      <div class="boot-read" id="read-stats"><span>/api/stats</span><span class="ln"><i></i></span></div>
+      <div class="boot-read" id="read-tunnels"><span>/api/tunnels</span><span class="ln"><i></i></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- .panel is the container the whole layout queries against, so it stays. -->
+<div class="panel" id="panel" hidden>
+  <div class="inner2">
+
+    <div class="stickH">
+      <div class="hz">
+        <header class="HH">
+          <div class="mk" data-icon="pack"></div>
+          <div class="who"><b>ArfaTunnel</b><small id="hdr-sub">—</small></div>
+
+          <span class="sp"></span>
+
+          <button class="pal2" id="appearance-btn" title="Appearance"
+                  aria-haspopup="true" aria-expanded="false">
+            <span class="sw0"></span><span class="t2">Appearance</span>
+          </button>
+          <button class="ic2" id="install-btn" title="Install app" aria-label="Install app" hidden>
+            <svg class="x" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7"/><path d="M9 11l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>
+          </button>
+          <button class="ic2" id="alerts-btn" title="Alerts" aria-label="Alerts">
+            <svg class="x" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            <span class="bdg w" id="alerts-bdg" hidden></span>
+          </button>
+          <!-- The menu that used to be here held Settings, Health check,
+               Maintenance, GitHub and the classic-panel switch. The first two
+               are quick actions on the overview now, the next two live in
+               Settings, and GitHub is in the overview's footer — so the button
+               opened a list of doors that all had another one. What is left is
+               the one thing with no other way to reach it. -->
+          <a class="ic2" id="logout-btn" href="__BASE_PATH__/logout" title="Log out" aria-label="Log out">
+            <svg class="x" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          </a>
+        </header>
+      </div>
+    </div>
+
+    <div class="warnbar" id="warnbar" hidden>
+      <div class="ic">!</div>
+      <div class="tx">
+        <b>The monitor service is not running</b>
+        <span>Dropped tunnels won’t restart.</span>
+      </div>
+      <button class="act">Start it</button>
+    </div>
+
+    <div class="dockZ">
+      <div class="dock" id="dock" role="tablist" aria-label="Sections">
+        <button data-dock="/" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Overview</span><span class="n" id="dock-o"></span>
+        </button>
+        <i class="gap" aria-hidden="true"></i>
+        <button data-dock="/tunnels" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M4 12h4l3-7 3 14 3-7h3"/></svg>
+          <span>Tunnels</span><span class="n" id="dock-t"></span>
+        </button>
+        <button data-dock="/conntest" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.3M11 12h2M14.5 12h2.3"/><path d="M12 5v2M12 17v2"/></svg>
+          <span>Connection test</span><span class="n live" id="dock-c"></span>
+        </button>
+        <button data-dock="/analysis" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11.5l1.8-2.2 1.7 2 2-3"/></svg>
+          <span>Analysis</span>
+        </button>
+        <i class="gap" aria-hidden="true"></i>
+        <button data-dock="/terminal" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3"/><path d="M12.5 15H17"/></svg>
+          <span>Terminal</span>
+        </button>
+        <button data-dock="/assistant" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 7V4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/></svg>
+          <span>Assistant</span>
+        </button>
+        <i class="gap" aria-hidden="true"></i>
+        <button data-dock="/manage" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+          <span>Manage</span>
+        </button>
+        <button data-dock="/servers" role="tab" aria-selected="false" title="Managed servers" aria-label="Managed servers">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg>
+          <span>Servers</span><span class="n" id="dock-s"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- This machine, on every section: in full on the overview, one line
+         elsewhere. See js/ui/strip.js. -->
+    <div id="strip"></div>
+
+    <div id="view"></div>
+  </div>
+</div>
+
+
+<div class="appear" id="appearance" hidden role="dialog" aria-modal="false"
+     aria-label="Appearance">
+  <h4>Theme</h4>
+  <div class="seg" id="ap-theme">
+    <button data-theme="dark">Dark</button>
+    <button data-theme="light">Light</button>
+  </div>
+  <h4>Accent</h4>
+  <div class="dots" id="ap-accent">
+    <button data-a="orange" style="--c:#ff6a2b" title="Orange" aria-label="Orange accent"></button>
+    <button data-a="emerald" style="--c:#14c98c" title="Emerald" aria-label="Emerald accent"></button>
+    <button data-a="cobalt" style="--c:#4f7cff" title="Cobalt" aria-label="Cobalt accent"></button>
+    <button data-a="violet" style="--c:#9b6bff" title="Violet" aria-label="Violet accent"></button>
+    <button data-a="magenta" style="--c:#ff4fa3" title="Magenta" aria-label="Magenta accent"></button>
+    <button data-a="none" title="None" aria-label="None accent"></button>
+  </div>
+</div>
+
+<div class="toastZ" id="toast">
+  <span class="ic" id="toast-ic"></span>
+  <span class="tx" id="toast-tx"></span>
+  <span class="life"><i></i></span>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
